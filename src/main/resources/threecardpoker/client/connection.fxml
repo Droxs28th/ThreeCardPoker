@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="threecardpoker.client.ConnectionController"
+            styleClass="page-root">
+    <center>
+        <VBox alignment="CENTER" spacing="14" styleClass="welcome-center">
+            <Label text="♠  ♥  ♦  ♣" styleClass="suit-banner"/>
+            <Label text="THREE CARD POKER" styleClass="hero-title"/>
+            <Label text="Connect to a game server" styleClass="hero-subtitle"/>
+            <ImageView fx:id="cardBack" fitWidth="78" fitHeight="130" preserveRatio="false"/>
+            <GridPane hgap="12" vgap="10" alignment="CENTER" styleClass="betting-panel" maxWidth="460">
+                <Label text="Server host or IP:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                <TextField fx:id="hostField" id="hostField" text="localhost" styleClass="connect-field"
+                           GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                <Label text="Port:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                <TextField fx:id="portField" id="portField" text="5555" styleClass="connect-field"
+                           GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                <Label text="Player name:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                <TextField fx:id="playerNameField" id="playerNameField" promptText="Enter your name" styleClass="connect-field"
+                           GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                <Label text="1–16 letters or digits · must be unique on the server" styleClass="hint"
+                       GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+            </GridPane>
+            <Button fx:id="connectButton" id="connectButton" text="CONNECT" onAction="#handleConnect"
+                    defaultButton="true" styleClass="primary-button" minWidth="240"/>
+            <Label fx:id="connectionStatusLabel" id="connectionStatusLabel" text="Connection status: Not connected" styleClass="status-label"/>
+            <Label fx:id="feedbackLabel" id="feedbackLabel" text="" wrapText="true" maxWidth="620"
+                   minHeight="40" textAlignment="CENTER" alignment="CENTER"/>
+            <HBox alignment="CENTER" spacing="12">
+                <Button text="HOW TO PLAY" onAction="#handleRulesButton" minWidth="160"/>
+                <Button fx:id="themeButton" text="SWITCH THEME" onAction="#handleThemeButton" minWidth="230"/>
+                <Button text="EXIT" onAction="#handleExitButton" minWidth="120"/>
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>

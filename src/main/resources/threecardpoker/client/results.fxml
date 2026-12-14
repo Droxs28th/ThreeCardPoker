@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.VBox?>
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="threecardpoker.client.ResultsController"
+            styleClass="page-root">
+    <top>
+        <VBox spacing="6" styleClass="top-bar">
+            <HBox alignment="CENTER_LEFT" spacing="15">
+                <Label text="ROUND RESULTS" styleClass="screen-title"/>
+                <Pane HBox.hgrow="ALWAYS"/>
+                <Button onAction="#toggleTheme" text="Switch Theme"/>
+                <Label fx:id="themeLabel" text="Casino Theme" styleClass="hint"/>
+            </HBox>
+            <Label fx:id="connectionLabel" id="resultsConnectionLabel" text="Not connected" styleClass="connection-label"/>
+        </VBox>
+    </top>
+    <center>
+        <HBox alignment="CENTER" spacing="24" styleClass="felt-area">
+            <VBox alignment="CENTER" spacing="9" styleClass="dealer-panel" minWidth="400" maxWidth="460">
+                <Label text="DEALER HAND" styleClass="panel-title"/>
+                <HBox fx:id="dealerCards" id="resultDealerCards" alignment="CENTER" spacing="7"/>
+                <Label fx:id="dealerResult" id="dealerResult" text="Dealer hand" styleClass="amount-label"/>
+            </VBox>
+            <VBox alignment="CENTER" spacing="9" styleClass="player-panel" minWidth="440" maxWidth="500">
+                <Label fx:id="playerTitle" text="PLAYER" styleClass="panel-title"/>
+                <HBox fx:id="playerCards" id="resultPlayerCards" alignment="CENTER" spacing="7"/>
+                <Label fx:id="playerResult" id="playerResult" text="Hand result" textAlignment="CENTER" wrapText="true" styleClass="result-text"/>
+                <Label fx:id="playerWagers" id="playerWagers" text="Ante / Play / Pair Plus" styleClass="hint"/>
+                <Label fx:id="payoutLabel" id="payoutLabel" text="Payouts" styleClass="result-text"/>
+                <Label fx:id="playerNet" id="playerNet" text="Round: $0" styleClass="amount-label"/>
+            </VBox>
+        </HBox>
+    </center>
+    <bottom>
+        <VBox styleClass="bottom-bar" alignment="CENTER" spacing="8">
+            <HBox alignment="CENTER" spacing="20">
+                <Button fx:id="newRoundButton" id="newRoundButton" text="PLAY ANOTHER ROUND" onAction="#anotherRound" styleClass="primary-button" minWidth="230"/>
+                <Button id="resultsDisconnectButton" text="DISCONNECT" onAction="#backToMenu" minWidth="220"/>
+            </HBox>
+            <Label fx:id="messageLabel" id="resultsMessage" text="" wrapText="true"/>
+        </VBox>
+    </bottom>
+</BorderPane>

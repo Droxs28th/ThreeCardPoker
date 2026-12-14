@@ -1,0 +1,6 @@
+/* Shared styles; load after the active theme. */
+.button { -fx-cursor: hand; }
+.text-field.connect-field { -fx-pref-width: 240; -fx-max-width: 260; }
+.status-label { -fx-font-size: 15px; }
+.connection-label { -fx-font-size: 13px; -fx-font-weight: bold; }
+.server-label { -fx-font-size: 13px; }

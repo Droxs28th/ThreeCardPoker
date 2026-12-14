@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="threecardpoker.server.ServerController">
+  <top>
+    <VBox spacing="10" styleClass="header">
+      <Label text="Three Card Poker — Server Dashboard" styleClass="title"/>
+      <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label text="Port:"/>
+        <TextField fx:id="portField" text="5555" prefWidth="90"/>
+        <Button fx:id="startButton" text="Start Server" onAction="#handleStartServer" styleClass="start-button"/>
+        <Button fx:id="stopButton" text="Stop Server" onAction="#handleStopServer" styleClass="stop-button"/>
+        <Label text="Status:"/>
+        <Label fx:id="statusLabel" text="Stopped" styleClass="status-stopped"/>
+      </HBox>
+      <HBox spacing="30" alignment="CENTER_LEFT">
+        <Label fx:id="portLabel" text="Listening port: —"/>
+        <Label fx:id="clientCountLabel" text="Connected clients: 0"/>
+      </HBox>
+    </VBox>
+  </top>
+  <center>
+    <SplitPane dividerPositions="0.47">
+      <VBox spacing="8" styleClass="panel">
+        <Label text="Connected clients" styleClass="section-title"/>
+        <ListView fx:id="clientsList" VBox.vgrow="ALWAYS"/>
+      </VBox>
+      <SplitPane orientation="VERTICAL" dividerPositions="0.68">
+        <VBox spacing="8" styleClass="panel">
+          <Label text="Server activity (connections, disconnections, game activity)" styleClass="section-title"/>
+          <TextArea fx:id="activityArea" editable="false" wrapText="true" VBox.vgrow="ALWAYS"/>
+        </VBox>
+        <VBox spacing="8" styleClass="panel">
+          <Label text="Network and protocol errors" styleClass="section-title, error-title"/>
+          <TextArea fx:id="errorArea" editable="false" wrapText="true" VBox.vgrow="ALWAYS" styleClass="error-area"/>
+        </VBox>
+      </SplitPane>
+    </SplitPane>
+  </center>
+</BorderPane>

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.VBox?>
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="threecardpoker.client.GameController"
+            styleClass="page-root">
+    <top>
+        <VBox spacing="9" styleClass="top-bar">
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <Button id="disconnectButton" text="◀ Disconnect" onAction="#returnToMenu"/>
+                <Label text="THREE CARD POKER" styleClass="screen-title"/>
+                <Pane HBox.hgrow="ALWAYS"/>
+                <Button fx:id="themeButton" text="Theme: Casino" onAction="#toggleTheme"/>
+                <Button fx:id="rulesButton" text="How To Play" onAction="#handleRulesButton"/>
+            </HBox>
+            <HBox alignment="CENTER_LEFT" spacing="20">
+                <Label fx:id="phaseLabel" id="phaseLabel" text="PHASE 1 — PLACE BETS" styleClass="phase-label"/>
+                <Label fx:id="roundLabel" id="roundLabel" text="Round 1" styleClass="hint"/>
+                <Pane HBox.hgrow="ALWAYS"/>
+                <Label fx:id="connectionLabel" id="connectionLabel" text="Not connected" styleClass="connection-label"/>
+            </HBox>
+        </VBox>
+    </top>
+    <center>
+        <HBox alignment="CENTER" spacing="22" styleClass="felt-area">
+            <VBox minWidth="330" maxWidth="400" alignment="CENTER" spacing="13" styleClass="player-panel" HBox.hgrow="ALWAYS">
+                <Label fx:id="playerTitle" id="playerTitle" text="PLAYER" styleClass="panel-title"/>
+                <HBox fx:id="playerCards" id="playerCards" alignment="CENTER" spacing="6"/>
+                <Label fx:id="totalLabel" id="totalLabel" text="Cumulative: +$0" styleClass="amount-label"/>
+                <Label fx:id="betsLabel" id="betsLabel" text="Ante: $0   Pair Plus: $0   Play: $0" wrapText="true" styleClass="hint"/>
+                <VBox alignment="CENTER" spacing="8" styleClass="betting-panel">
+                    <Label text="BETTING CONTROLS" styleClass="section-label"/>
+                    <HBox alignment="CENTER" spacing="8">
+                        <Label text="Ante $" minWidth="90"/>
+                        <TextField fx:id="anteField" id="anteField" text="0" prefColumnCount="4" promptText="5–25"/>
+                    </HBox>
+                    <HBox alignment="CENTER" spacing="8">
+                        <Label text="Pair Plus $" minWidth="90"/>
+                        <TextField fx:id="pairField" id="pairField" text="0" prefColumnCount="4" promptText="0 or 5–25"/>
+                    </HBox>
+                    <Label text="Play wager = Ante (after dealing)" wrapText="true" styleClass="hint"/>
+                </VBox>
+                <HBox alignment="CENTER" spacing="10">
+                    <Button fx:id="playButton" id="playButton" text="PLAY" onAction="#playHand" styleClass="primary-button" minWidth="95"/>
+                    <Button fx:id="foldButton" id="foldButton" text="FOLD" onAction="#foldHand" styleClass="danger-button" minWidth="95"/>
+                </HBox>
+            </VBox>
+            <VBox minWidth="300" maxWidth="360" alignment="CENTER" spacing="13" styleClass="dealer-panel" HBox.hgrow="SOMETIMES">
+                <Label text="DEALER" styleClass="panel-title"/>
+                <HBox fx:id="dealerCards" id="dealerCards" alignment="CENTER" spacing="6"/>
+                <Label text="Cards stay face-down until showdown" styleClass="hint" wrapText="true" textAlignment="CENTER"/>
+                <Label text="♠  ♥  ♦  ♣" styleClass="suit-banner-small"/>
+                <ImageView fx:id="deckImage" fitWidth="57" fitHeight="95" preserveRatio="false"/>
+                <Button fx:id="dealButton" id="dealButton" text="DEAL CARDS" onAction="#handleDeal" styleClass="primary-button" minWidth="170"/>
+                <Label text="An Ante is required before dealing. The server checks every wager." styleClass="hint" wrapText="true" textAlignment="CENTER"/>
+            </VBox>
+        </HBox>
+    </center>
+    <bottom>
+        <VBox styleClass="bottom-bar" alignment="CENTER" spacing="6">
+            <Label fx:id="statusLabel" id="statusLabel" text="Enter an Ante to begin." styleClass="status-label" wrapText="true"/>
+            <Label fx:id="serverLabel" id="serverLabel" text="SERVER: —" styleClass="server-label" wrapText="true"/>
+            <Label text="Three Card Poker  •  Straight Flush &gt; Three of a Kind &gt; Straight &gt; Flush &gt; Pair &gt; High Card" styleClass="hint"/>
+        </VBox>
+    </bottom>
+</BorderPane>
