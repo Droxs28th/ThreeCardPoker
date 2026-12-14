@@ -1,0 +1,16 @@
+.root { -fx-font-family: "Arial"; -fx-background-color: #f4f6f8; }
+.header { -fx-padding: 18; -fx-background-color: #17365d; }
+.header .label { -fx-text-fill: white; }
+.title { -fx-font-size: 20px; -fx-font-weight: bold; }
+.panel { -fx-padding: 14; }
+.section-title { -fx-font-size: 14px; -fx-font-weight: bold; }
+
+/* Networking additions */
+.header .status-running { -fx-text-fill: #7ee787; -fx-font-weight: bold; }
+.header .status-stopped { -fx-text-fill: #ffb4a9; -fx-font-weight: bold; }
+.start-button { -fx-background-color: #2e7d32; -fx-text-fill: white; -fx-font-weight: bold; }
+.stop-button { -fx-background-color: #b3261e; -fx-text-fill: white; -fx-font-weight: bold; }
+.button { -fx-cursor: hand; }
+.error-title { -fx-text-fill: #b3261e; }
+.error-area .content { -fx-background-color: #fff5f4; }
+.list-view, .text-area { -fx-font-family: "Monospaced"; -fx-font-size: 12px; }

@@ -1,0 +1,234 @@
+.root {
+    -fx-font-family:"Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 14px;
+}
+.page-root {
+    -fx-background-color: #082e29;
+}
+
+.top-bar {
+    -fx-background-color: #082e29;
+    -fx-padding: 16 28 16 28;
+}
+.bottom-bar, .footer {
+    -fx-background-color:   #082e29;
+    -fx-padding: 16 24 16 24;
+}
+.felt-area {
+    -fx-background-color: radial-gradient(radius 130%,#127357, #07513e, #082e29);
+    -fx-padding: 28;
+}
+
+
+.welcome-center {
+    -fx-background-color:radial-gradient(radius 130%,#127357, #07513e);
+    -fx-padding: 25;
+}
+.label {
+    -fx-text-fill:  #f8f6e9;
+}
+
+.hint {
+    -fx-text-fill: #d5e6da;
+    -fx-font-size: 12px;
+}
+
+.top-brand {
+    -fx-text-fill: #f9e2a2;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.hero-title {
+    -fx-font-family:Georgia, serif;
+    -fx-font-weight: bold;
+    -fx-font-size: 43px;
+    -fx-text-fill: #edc96a;
+}
+
+.hero-subtitle {
+    -fx-font-size: 17px;
+    -fx-text-fill: #e6ecdd;
+}
+
+.suit-banner {
+    -fx-text-fill: #edc96a;
+    -fx-font-size: 26px;
+}
+.suit-banner-small {
+    -fx-text-fill: #edc96a;
+    -fx-font-size: 22px;
+}
+.screen-title {
+    -fx-font-family:Georgia, serif;
+    -fx-font-size: 28px;
+     -fx-text-fill: #f9e2a2;
+    -fx-font-weight: bold;
+}
+
+
+.phase-label {
+    -fx-text-fill: #f9e2a2;
+    -fx-font-size: 16px;
+     -fx-font-weight: bold;
+}
+.panel-title {
+    -fx-text-fill: #f9e2a2;
+    -fx-font-family: Georgia, serif;
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+}
+.section-label {
+    -fx-font-size: 13px;
+    -fx-text-fill: #f4d78d;
+    -fx-font-weight: bold;
+}
+.player-panel {
+    -fx-background-color: #0a4437;
+    -fx-background-radius: 15;
+    -fx-border-color:   #a18e63;
+     -fx-border-radius:  15;
+    -fx-border-width: 1.3;
+    -fx-padding: 25 14;
+}
+.dealer-panel {
+    -fx-background-color: #0a473b;
+    -fx-background-radius: 15;
+    -fx-border-color: #a18e63;
+    -fx-border-radius: 15;
+    -fx-padding: 24 13;
+}
+.betting-panel {
+     -fx-background-color: #123a32;
+    -fx-background-radius: 10;
+    -fx-padding: 14;
+    -fx-border-color: #4b8070;
+    -fx-border-radius: 10;
+}
+.card-slot {
+    -fx-background-color: #154f3b;
+    -fx-background-radius: 7;
+    -fx-border-color: #d2c694;
+    -fx-border-radius: 7;
+     -fx-border-width: 2;
+}
+.playing-card {
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,.5), 6, 0.2, 2, 3);
+}
+.amount-label {
+    -fx-text-fill:   #f4e8c6;
+    -fx-font-size:  15px;
+    -fx-font-weight: bold;
+}
+.status-label {
+    -fx-font-size: 16px;
+    -fx-text-fill: #faf0d9;
+    -fx-font-weight: bold;
+}
+.result-text {
+    -fx-text-fill: #ede6d6;
+     -fx-font-size: 14px;
+}
+.win-label {
+    -fx-text-fill: #9cf1b0;
+}
+.loss-label {
+    -fx-text-fill: #ffd1c1;
+}
+.button {
+    -fx-background-color: #295b4e;
+    -fx-text-fill: white;
+    -fx-background-radius:9;
+    -fx-border-radius: 9;
+    -fx-border-color: #8fb7a3;
+    -fx-padding: 9 16; -fx-cursor: hand;
+    -fx-font-weight: bold;
+}
+.button:hover {
+    -fx-background-color: #36725f;
+}
+.button:focused {
+     -fx-border-color: #fff4b2;
+    -fx-border-width: 2;
+}
+.button:disabled {
+    -fx-opacity:   .38;
+    -fx-cursor: default;
+}
+.primary-button {
+    -fx-background-color:  #d6b45f;
+    -fx-text-fill: #19352b;
+    -fx-border-color: #e7d192;
+}
+.primary-button:hover {
+    -fx-background-color: #f5d988;
+}
+.danger-button {
+    -fx-background-color: #7a3535;
+    -fx-text-fill: #fff4f1;
+    -fx-border-color:  #bf8585;
+}
+.danger-button:hover {
+    -fx-background-color:   #a14242;
+}
+.text-field { -fx-background-color:#f9fbf7;
+    -fx-text-fill: #102c26;
+     -fx-border-color: #b8c3b6;
+     -fx-border-radius: 5;
+    -fx-background-radius: 5;
+    -fx-pref-width:88;
+    -fx-max-width:  95; }
+.rules-dialog {
+    -fx-background-color: #0b3d2e;
+}
+.rules-dialog .content.label {
+    -fx-wrap-text: true;
+    -fx-font-size:16px;
+}
+.rules-dialog {
+    -fx-min-width: 600px;
+    -fx-min-height:400px;
+}
+.rules-dialog .header-panel {
+    -fx-background-color: #082c21;
+    -fx-padding: 16px;
+}
+
+.rules-dialog .header-panel .label {
+    -fx-text-fill:gold;
+    -fx-font-family: "Georgia";
+    -fx-font-size:22px;
+    -fx-font-weight:bold;
+}
+
+
+.exit-dialog {
+    -fx-background-color: #36725f;
+    -fx-border-color: #d6b45f;
+    -fx-border-width: 2px;
+}
+
+.exit-dialog .header-panel {
+    -fx-background-color: #36725f;
+}
+
+.exit-dialog .content {
+    -fx-background-color: #36725f;
+}
+
+.exit-dialog .label {
+    -fx-text-fill: #f8f6e9;
+    -fx-font-size: 15px;
+}
+
+.exit-dialog .button-bar {
+    -fx-background-color: #36725f;
+}
+
+/* ---- Networking feedback ---- */
+.error-text { -fx-text-fill: #ffb4a9; -fx-font-weight: bold; }
+.feedback-hint { -fx-text-fill: #d5e6da; }
+.status-connecting { -fx-text-fill: #f9e2a2; }
+.status-error { -fx-text-fill: #ffb4a9; }
+.connection-label { -fx-text-fill: #9cf1b0; }
+.server-label { -fx-text-fill: #f4e8c6; }
