@@ -1,7 +1,6 @@
 # Networked Three Card Poker
-## Authors
+## Author
 - Huzaifa Navaid
-- Farshid Azarvash
 
 ## Requirements
 - JDK **25**
