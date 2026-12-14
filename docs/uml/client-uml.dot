@@ -1,0 +1,109 @@
+// Client UML class diagram (final implementation). Render: dot -Tpng client-uml.dot -o client-uml.png
+digraph ClientUML {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=12, nodesep=0.45, ranksep=0.6, splines=true,
+         label=<<b>Client application — UML class diagram (final implementation)</b><br/><font point-size="10">Blue = JavaFX Application Thread only. Green = worker threads (no JavaFX). ServerConnection is the only bridge: it delivers every callback through Platform.runLater(). The client has no rules or payout code: it only displays server values.</font>>, labelloc=t];
+  node [shape=plain, fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9, arrowsize=0.8];
+
+  ClientApp [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+    <tr><td bgcolor="#cfe0f7"><i>«JavaFX Application»</i><br/><b>ClientApp</b></td></tr>
+    <tr><td align="left">- router : ScreenRouter</td></tr>
+    <tr><td align="left" balign="left">+ start(stage)  // new ScreenRouter(stage, TcpClient::new)<br/>+ stop()   // sends QUIT<br/>+ main(args)</td></tr></table>>];
+
+  ScreenRouter [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+    <tr><td bgcolor="#cfe0f7"><i>«screen navigation + message routing»</i><br/><b>ScreenRouter</b></td></tr>
+    <tr><td align="left" balign="left">- stage : Stage<br/>- scene : Scene<br/>- state : ClientGameState<br/>- connection : ServerConnection<br/>- controller : Object   // current screen<br/>- alternateTheme : boolean</td></tr>
+    <tr><td align="left" balign="left">+ showConnection() / showGame() / showResults()<br/>+ connect(host, port, name)  // non-blocking<br/>+ send(line)   // non-blocking<br/>+ disconnect() / shutdown()<br/>+ toggleTheme() / themeName() / styleDialog(pane)<br/>+ onConnectFailed / onMessage / onMalformedMessage /<br/>   onConnectionLost   <i>(on FX thread)</i></td></tr></table>>];
+
+  Listener [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+    <tr><td bgcolor="#e8e8e8"><i>«interface»</i><br/><b>ServerConnection.Listener</b></td></tr>
+    <tr><td align="left" balign="left">+ onConnectFailed(reason)<br/>+ onMessage(m : ProtocolMessage)<br/>+ onMalformedMessage(line, problem)<br/>+ onConnectionLost(reason)</td></tr>
+    <tr><td align="left"><i>always called on the FX thread</i></td></tr></table>>];
+
+  ServerConnection [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+    <tr><td bgcolor="#d4edda"><i>«thread boundary»</i><br/><b>ServerConnection</b></td></tr>
+    <tr><td align="left" balign="left">- clientFactory : Supplier&lt;NetworkClient&gt;<br/>- uiExecutor : Executor   (Platform::runLater)<br/>- listener : Listener<br/>- current : volatile Session</td></tr>
+    <tr><td align="left" balign="left">+ connect(host, port, name)   // "net-connect" thread<br/>+ send(line)   // queued to "net-writer" thread<br/>+ disconnect()   // QUIT then close<br/>+ isActive() : boolean</td></tr></table>>];
+
+  Session [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+    <tr><td bgcolor="#d4edda"><i>«inner class, one per connection»</i><br/><b>ServerConnection.Session</b></td></tr>
+    <tr><td align="left" balign="left">- client : NetworkClient<br/>- writer : ExecutorService (single "net-writer")<br/>- closing : volatile boolean</td></tr>
+    <tr><td align="left" balign="left">~ open(host, port, name)   // connect + JOIN<br/>- readLoop()   // "net-reader" thread<br/>~ enqueue(line) / quit() / shutdown()<br/>- lost(reason)</td></tr></table>>];
+
+  NetworkClient [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+    <tr><td bgcolor="#d4edda"><i>«interface» replaceable in tests</i><br/><b>NetworkClient</b></td></tr>
+    <tr><td align="left" balign="left">+ connect(host, port)<br/>+ send(line)<br/>+ readLine() : String<br/>+ close()</td></tr>
+    <tr><td align="left"><i>all methods may block</i></td></tr></table>>];
+
+  TcpClient [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+    <tr><td bgcolor="#d4edda"><b>TcpClient</b></td></tr>
+    <tr><td align="left" balign="left">- socket : Socket<br/>- in : BufferedReader<br/>- out : BufferedWriter</td></tr></table>>];
+
+  Fake [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#fafafa" style="dashed">
+    <tr><td bgcolor="#eeeeee"><i>«test only»</i><br/><b>FakeNetworkClient</b></td></tr>
+    <tr><td align="left" balign="left">+ sent : List&lt;String&gt;<br/>- script : Function&lt;String, List&lt;String&gt;&gt;<br/>+ serverSends(line) / serverDrops()</td></tr></table>>];
+
+  State [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+    <tr><td bgcolor="#cfe0f7"><i>«client-side game state, FX thread only»</i><br/><b>ClientGameState</b></td></tr>
+    <tr><td align="left" balign="left">- host, playerName : String<br/>- port, clientId : int<br/>- joined : boolean<br/>- phase : Phase (BETTING, DECISION, RESULTS)<br/>- ante, pairPlus, play, total, round : int<br/>- serverMessage : String<br/>- hand : List&lt;Card&gt;<br/>- lastResult : RoundResult</td></tr>
+    <tr><td align="left" balign="left">~ applyState(fields) / setHand / setLastResult<br/>+ connectionText() : String</td></tr></table>>];
+
+  RoundResult [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+    <tr><td bgcolor="#e8e8e8"><i>«record» values from RESULT</i><br/><b>RoundResult</b></td></tr>
+    <tr><td align="left" balign="left">dealerCards, playerCards : List&lt;Card&gt;<br/>dealerHand, playerHand, outcome : String<br/>dealerQualifies, folded : boolean<br/>ante, play, pairPlus : int<br/>mainNet, pairPlusNet, net, total : int</td></tr>
+    <tr><td align="left">+ fromFields(map) : RoundResult</td></tr></table>>];
+
+  Handler [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+    <tr><td bgcolor="#e8e8e8"><i>«interface»</i><br/><b>ServerMessageHandler</b></td></tr>
+    <tr><td align="left" balign="left">+ onStateChanged()<br/>+ onCards()<br/>+ onResult()<br/>+ onServerError(message)</td></tr></table>>];
+
+  ConnectionController [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+    <tr><td bgcolor="#cfe0f7"><i>«FXML controller» connection.fxml</i><br/><b>ConnectionController</b></td></tr>
+    <tr><td align="left" balign="left">- hostField, portField, playerNameField<br/>- connectButton, themeButton<br/>- connectionStatusLabel, feedbackLabel</td></tr>
+    <tr><td align="left" balign="left">- handleConnect()<br/>+ showConnectFailed / showConnectionLost / showInfo<br/>- validate() : String<br/>- handleRulesButton / handleThemeButton / handleExitButton</td></tr></table>>];
+
+  GameController [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+    <tr><td bgcolor="#cfe0f7"><i>«FXML controller» game.fxml</i><br/><b>GameController</b></td></tr>
+    <tr><td align="left" balign="left">- dealerCards, playerCards : HBox<br/>- anteField, pairField : TextField<br/>- dealButton, playButton, foldButton<br/>- phaseLabel, statusLabel, serverLabel, …<br/>- awaitingServer, showingShowdown : boolean</td></tr>
+    <tr><td align="left" balign="left">- handleDeal() / playHand() / foldHand()   // send only<br/>+ onStateChanged / onCards / onResult / onServerError<br/>- render() / updateDealAvailability()<br/>- returnToMenu() / toggleTheme() / handleRulesButton()</td></tr></table>>];
+
+  ResultsController [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+    <tr><td bgcolor="#cfe0f7"><i>«FXML controller» results.fxml</i><br/><b>ResultsController</b></td></tr>
+    <tr><td align="left" balign="left">- dealerCards, playerCards : HBox<br/>- dealerResult, playerResult, payoutLabel, playerNet …<br/>- newRoundButton</td></tr>
+    <tr><td align="left" balign="left">- anotherRound()   // NEW_ROUND<br/>- backToMenu()   // disconnect<br/>+ onStateChanged / onServerError</td></tr></table>>];
+
+  CardViews [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+    <tr><td bgcolor="#cfe0f7"><i>«UI helper»</i><br/><b>CardViews</b></td></tr>
+    <tr><td align="left" balign="left">+ image(file) / fill(box, hand, faceUp)<br/>+ animateDealing / flipDealer / pulse</td></tr></table>>];
+
+  ProtocolMessage [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+    <tr><td bgcolor="#e8e8e8"><i>«record» shared text codec</i><br/><b>ProtocolMessage</b></td></tr>
+    <tr><td align="left" balign="left">+ parse(line) / encode(cmd, args…)<br/>+ fields() / textToCards(text)</td></tr></table>>];
+
+  Card [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+    <tr><td bgcolor="#fff3cd"><i>«immutable, display only»</i><br/><b>Card</b></td></tr>
+    <tr><td align="left">+ suit, value / filename()</td></tr></table>>];
+
+  ClientApp -> ScreenRouter [label="creates", arrowhead=vee];
+  ScreenRouter -> Listener [style=dashed, arrowhead=onormal, label="implements"];
+  ScreenRouter -> ServerConnection [arrowtail=diamond, dir=both, arrowhead=none, label="owns 1"];
+  ScreenRouter -> State [arrowtail=diamond, dir=both, arrowhead=none, label="owns 1"];
+  ServerConnection -> Session [arrowtail=diamond, dir=both, arrowhead=none, label="current 0..1"];
+  ServerConnection -> Listener [label="callbacks via\nPlatform.runLater", arrowhead=vee];
+  Session -> NetworkClient [arrowhead=vee, label="uses"];
+  TcpClient -> NetworkClient [style=dashed, arrowhead=onormal, label="implements"];
+  Fake -> NetworkClient [style=dashed, arrowhead=onormal, label="implements (tests)"];
+  Session -> ProtocolMessage [style=dashed, arrowhead=vee, label="parse"];
+  ScreenRouter -> Handler [label="notifies current\nscreen", arrowhead=vee];
+  ConnectionController -> ScreenRouter [label="connect()", arrowhead=vee];
+  GameController -> Handler [style=dashed, arrowhead=onormal];
+  ResultsController -> Handler [style=dashed, arrowhead=onormal];
+  GameController -> ScreenRouter [label="send()", arrowhead=vee];
+  ResultsController -> ScreenRouter [label="send() / disconnect()", arrowhead=vee];
+  GameController -> State [style=dashed, arrowhead=vee, label="reads"];
+  ResultsController -> RoundResult [style=dashed, arrowhead=vee, label="displays"];
+  State -> RoundResult [arrowhead=vee, label="lastResult"];
+  GameController -> CardViews [style=dashed, arrowhead=vee];
+  ResultsController -> CardViews [style=dashed, arrowhead=vee];
+  State -> Card [arrowhead=vee, label="hand"];
+}

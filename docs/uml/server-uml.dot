@@ -1,0 +1,101 @@
+// Server UML class diagram (final implementation). Render: dot -Tpng server-uml.dot -o server-uml.png
+digraph ServerUML {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=12, nodesep=0.45, ranksep=0.65, splines=true,
+         label=<<b>Server application — UML class diagram (final implementation)</b><br/><font point-size="10">Red border = shared mutable state accessed by several threads. Blue = JavaFX thread. Green = worker threads. Gold = game model/rules. Gray = protocol.</font>>, labelloc=t];
+  node [shape=plain, fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9, arrowsize=0.8];
+
+  ServerApp [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+    <tr><td bgcolor="#cfe0f7"><i>«JavaFX Application»</i><br/><b>ServerApp</b></td></tr>
+    <tr><td align="left" balign="left">- controller : ServerController</td></tr>
+    <tr><td align="left" balign="left">+ start(stage : Stage)<br/>+ stop()   // shuts server down<br/>+ main(args : String[])</td></tr></table>>];
+
+  ServerController [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+    <tr><td bgcolor="#cfe0f7"><i>«FXML controller»</i><br/><b>ServerController</b></td></tr>
+    <tr><td align="left" balign="left">- portField : TextField<br/>- startButton, stopButton : Button<br/>- statusLabel, portLabel, clientCountLabel : Label<br/>- clientsList : ListView&lt;String&gt;<br/>- activityArea, errorArea : TextArea<br/>- server : volatile PokerServer</td></tr>
+    <tr><td align="left" balign="left">- handleStartServer()   // starts on "server-start" thread<br/>- handleStopServer()    // stops on "server-stop" thread<br/>+ shutdown()<br/>+ log(msg) / error(msg) / showClients(list)<br/>+ onServerStarted(port) … onError(msg)<br/><i>every UI update uses Platform.runLater()</i></td></tr></table>>];
+
+  ServerEventListener [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+    <tr><td bgcolor="#e8e8e8"><i>«interface»</i><br/><b>ServerEventListener</b></td></tr>
+    <tr><td align="left" balign="left">+ onServerStarted(port : int)<br/>+ onServerStopped()<br/>+ onClientsChanged(clients : List&lt;ClientInfo&gt;)<br/>+ onConnectionEvent(msg : String)<br/>+ onGameActivity(msg : String)<br/>+ onError(msg : String)<br/>+ NONE : ServerEventListener</td></tr>
+    <tr><td align="left"><i>called on worker threads</i></td></tr></table>>];
+
+  PokerServer [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+    <tr><td bgcolor="#d4edda"><i>«accept-loop thread»</i><br/><b>PokerServer</b></td></tr>
+    <tr><td align="left" balign="left">- port : int<br/>- listener : ServerEventListener<br/>- registry : ClientRegistry<br/>- nextClientId : AtomicInteger  (starts at 101)<br/>- serverSocket : volatile ServerSocket<br/>- running : volatile boolean</td></tr>
+    <tr><td align="left" balign="left">+ start() {synchronized}  // bind + start accept thread<br/>- acceptLoop()   // one Thread per accepted Socket<br/>+ stop() {synchronized}  // close socket, GOODBYE all<br/>+ isRunning() : boolean<br/>+ getPort() : int<br/>+ getRegistry() : ClientRegistry</td></tr></table>>];
+
+  ClientRegistry [label=<<table border="3" color="#c62828" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+    <tr><td bgcolor="#f8d7da"><i>«SHARED MUTABLE STATE — thread-safe»</i><br/><b>ClientRegistry</b></td></tr>
+    <tr><td align="left" balign="left">- clients : LinkedHashMap&lt;Integer, ClientHandler&gt;<br/>- lock : ReentrantLock</td></tr>
+    <tr><td align="left" balign="left">+ add(h : ClientHandler)<br/>+ claimName(h, name) : boolean   // atomic check-then-set<br/>+ unregister(id : int) : boolean<br/>+ lookup(id : int) : Optional&lt;ClientInfo&gt;<br/>+ contains(id : int) : boolean<br/>+ count() : int<br/>+ snapshot() : List&lt;ClientInfo&gt;   // immutable copy<br/>+ removeAll() : List&lt;ClientHandler&gt;</td></tr>
+    <tr><td align="left"><i>every method holds the lock for the whole operation;<br/>no I/O or callbacks while locked</i></td></tr></table>>];
+
+  ClientHandler [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+    <tr><td bgcolor="#d4edda"><i>«Runnable» one worker thread per client</i><br/><b>ClientHandler</b></td></tr>
+    <tr><td align="left" balign="left">- clientId : int<br/>- socket : Socket<br/>- out : BufferedWriter<br/>- game : GameService   <i>// thread-confined</i><br/>- playerName, phase : volatile String<br/>- totalWinnings, roundsPlayed : volatile int<br/>- closedByServer : volatile boolean</td></tr>
+    <tr><td align="left" balign="left">+ run()   // readLine() loop, cleanup in finally<br/>~ handleLine(line) : boolean   // never throws for bad input<br/>- handleJoin / handleBet / handleDecision / handleNewRound<br/>- sendState(msg) / sendResult(p) / reject(line, reason)<br/>+ send(line) {synchronized}<br/>+ closeFromServer(reason)<br/>+ toInfo() : ClientInfo</td></tr></table>>];
+
+  ClientInfo [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+    <tr><td bgcolor="#e8e8e8"><i>«immutable record»</i><br/><b>ClientInfo</b></td></tr>
+    <tr><td align="left" balign="left">clientId : int<br/>playerName, remoteAddress, phase : String<br/>connectedAt : LocalTime<br/>totalWinnings, roundsPlayed : int</td></tr>
+    <tr><td align="left">+ display() : String</td></tr></table>>];
+
+  ProtocolMessage [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+    <tr><td bgcolor="#e8e8e8"><i>«record» shared text codec</i><br/><b>ProtocolMessage</b></td></tr>
+    <tr><td align="left" balign="left">command : String<br/>args : List&lt;String&gt;<br/>JOIN, BET, PLAY, FOLD, NEW_ROUND, QUIT<br/>WELCOME, CARDS, STATE, RESULT, ERROR, GOODBYE</td></tr>
+    <tr><td align="left" balign="left">+ parse(line) : ProtocolMessage<br/>+ encode(cmd, args…) : String<br/>+ encodeFields(cmd, map) : String<br/>+ fields() : Map&lt;String,String&gt;<br/>+ intArg(i, name) : int<br/>+ cardsToText(cards) / textToCards(text)</td></tr></table>>];
+
+  GameService [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+    <tr><td bgcolor="#fff3cd"><i>«per player»</i><br/><b>GameService</b></td></tr>
+    <tr><td align="left" balign="left">- dealer : Dealer<br/>- players : Player[]   (1 per client)<br/>- dealerHand : ArrayList&lt;Card&gt;<br/>- phase : Phase</td></tr>
+    <tr><td align="left" balign="left">+ singlePlayer(name) : GameService<br/>+ setWager(i, ante, pairPlus)<br/>+ deal()<br/>+ decide(i, play : boolean)   // settles round<br/>+ nextRound()<br/>+ dealerQualifies() : boolean<br/>+ getDealerHand() / getPhase() / player(i)</td></tr></table>>];
+
+  Phase [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+    <tr><td bgcolor="#fff3cd"><i>«enum»</i><br/><b>GameService.Phase</b></td></tr>
+    <tr><td align="left" balign="left">BETTING<br/>DECISION<br/>RESULTS</td></tr></table>>];
+
+  Player [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+    <tr><td bgcolor="#fff3cd"><b>Player</b></td></tr>
+    <tr><td align="left" balign="left">- name, hand<br/>- anteBet, pairPlusBet, playBet : int<br/>- totalWinnings, lastRoundNet : int<br/>- folded, decided : boolean<br/>- lastOutcome : String</td></tr>
+    <tr><td align="left" balign="left">+ setWagers / choosePlay / chooseFold<br/>+ recordResult(net, outcome)<br/>+ resetForRound()</td></tr></table>>];
+
+  Dealer [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+    <tr><td bgcolor="#fff3cd"><b>Dealer</b></td></tr>
+    <tr><td align="left" balign="left">- theDeck : Deck<br/>- dealersHand : ArrayList&lt;Card&gt;</td></tr>
+    <tr><td align="left" balign="left">+ prepareRound()<br/>+ dealHand() : ArrayList&lt;Card&gt;<br/>+ dealDealerHand()</td></tr></table>>];
+
+  Deck [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+    <tr><td bgcolor="#fff3cd"><b>Deck</b>  extends ArrayList&lt;Card&gt;</td></tr>
+    <tr><td align="left" balign="left">+ newDeck() / shuffle() / draw() : Card</td></tr></table>>];
+
+  Card [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+    <tr><td bgcolor="#fff3cd"><i>«immutable»</i><br/><b>Card</b></td></tr>
+    <tr><td align="left" balign="left">+ suit : char<br/>+ value : int</td></tr>
+    <tr><td align="left">+ filename() : String</td></tr></table>>];
+
+  ThreeCardLogic [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="white">
+    <tr><td bgcolor="#fff3cd"><i>«stateless utility — poker rules and payouts»</i><br/><b>ThreeCardLogic</b></td></tr>
+    <tr><td align="left" balign="left">+ evalHand(hand) : int<br/>+ evalPPWinnings(hand, bet) : int<br/>+ compareHands(dealer, player) : int<br/>+ dealerQualifies(hand) : boolean<br/>+ nameOfHand(hand) : String</td></tr></table>>];
+
+  ServerApp -> ServerController [label="loads FXML, owns", arrowhead=vee];
+  ServerController -> ServerEventListener [style=dashed, arrowhead=onormal, label="implements"];
+  ServerController -> PokerServer [label="creates / start / stop\n(background thread)", arrowhead=vee];
+  PokerServer -> ServerEventListener [label="notifies", arrowhead=vee];
+  PokerServer -> ClientRegistry [arrowtail=diamond, dir=both, arrowhead=none, label="owns 1"];
+  PokerServer -> ClientHandler [style=dashed, arrowhead=vee, label="creates, runs on\nown Thread"];
+  ClientRegistry -> ClientHandler [label="0..* ", arrowhead=vee];
+  ClientRegistry -> ClientInfo [style=dashed, arrowhead=vee, label="snapshots"];
+  ClientHandler -> ClientRegistry [style=dashed, arrowhead=vee, label="claimName /\nunregister"];
+  ClientHandler -> ServerEventListener [style=dashed, arrowhead=vee, label="events"];
+  ClientHandler -> GameService [arrowtail=diamond, dir=both, arrowhead=none, label="owns 1\n(thread-confined)"];
+  ClientHandler -> ProtocolMessage [style=dashed, arrowhead=vee, label="parse / encode"];
+  ClientHandler -> ThreeCardLogic [style=dashed, arrowhead=vee, label="hand names,\nPair Plus"];
+  GameService -> Phase [arrowhead=vee];
+  GameService -> Player [arrowtail=diamond, dir=both, arrowhead=none, label="1"];
+  GameService -> Dealer [arrowtail=diamond, dir=both, arrowhead=none, label="1"];
+  GameService -> ThreeCardLogic [style=dashed, arrowhead=vee, label="settle()"];
+  Dealer -> Deck [arrowtail=diamond, dir=both, arrowhead=none, label="1"];
+  Deck -> Card [label="52", arrowhead=vee];
+  Player -> Card [label="hand 3", arrowhead=vee];
+}
